@@ -17,11 +17,11 @@
 - **GORM ORM**: 集成GORM作为ORM框架，简化数据库操作
 - **PostgreSQL支持**: 使用PostgreSQL作为持久化存储
 
-## 项目结构
 
-详细的启动指南请参阅 [START_GUIDE.md](START_GUIDE.md) 文件。
 
-## 本地开发
+本项目支持三种方式运行：
+
+## 一、本地开发
 
 ### 前提条件
 - Go 1.23 或更高版本
@@ -81,7 +81,7 @@ go run .
 
 服务将在 http://localhost:8080 上运行。
 
-## Docker构建
+## 二、Docker构建
 ### 构建镜像
 ```bash
 docker build -t order-service:latest .
@@ -104,7 +104,7 @@ docker run -p 8080:8080 \
   order-service:latest
 ```
 
-## Kubernetes部署
+## 三、Kubernetes部署
 
 本项目提供了完整的Kubernetes配置文件，用于部署多副本服务并启用领导选举功能。
 
