@@ -25,8 +25,6 @@
 
 ### 前提条件
 - Go 1.23 或更高版本
-- Docker（用于容器化）
-- Kubernetes集群（用于部署）
 - PostgreSQL数据库（本地开发时需要安装或使用Docker运行）
 
 ### 安装依赖
@@ -82,6 +80,13 @@ go run .
 服务将在 http://localhost:8080 上运行。
 
 ## 二、Docker构建
+
+### 前提条件
+- Go 1.23 或更高版本
+- Docker（用于容器化）
+- PostgreSQL数据库（本地开发时需要安装或使用Docker运行）
+- 同前面的本地开发，先配置好.env
+
 ### 构建镜像
 ```bash
 docker build -t order-service:latest .
@@ -107,6 +112,12 @@ docker run -p 8080:8080 \
 ## 三、Kubernetes部署
 
 本项目提供了完整的Kubernetes配置文件，用于部署多副本服务并启用领导选举功能。
+
+### 前提条件
+- Go 1.23 或更高版本
+- Docker（用于容器化）
+- Kubernetes集群（用于部署）
+- PostgreSQL数据库（本地开发时需要安装或使用Docker运行）
 
 ### 准备步骤
 1. **数据库配置** 
