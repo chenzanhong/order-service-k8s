@@ -1,0 +1,27 @@
+# .dockerignore
+.git
+.gitignore
+node_modules
+*.log
+*.tmp
+*.swp
+*.swo
+.idea
+.vscode
+.DS_Store
+Thumbs.db
+.env
+*.exe
+*.out
+*.test
+Dockerfile
+.dockerignore
+README.md
+*.md
+coverage/
+test/
+docs/
+bin/
+dist/
+out/
+build/

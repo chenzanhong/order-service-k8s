@@ -1,0 +1,15 @@
+# postgresql-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgresql
+  labels:
+    app: postgresql
+spec:
+  selector:
+    app: postgresql
+  ports:
+  - port: 5432
+    targetPort: 5432
+  clusterIP: None  # Headless Service，适合StatefulSet
+  # 注意：如果需要从集群外部访问PostgreSQL，可以将类型改为NodePort或LoadBalancer，并进行其他相关配置

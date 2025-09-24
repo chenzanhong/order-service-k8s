@@ -1,0 +1,93 @@
+# order-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+  labels:
+    app: order-service
+spec:
+  replicas: 4
+  strategy:
+    type: RollingUpdate # 显示定义更新策略为滚动更新（默认值）
+    rollingUpdate:
+      maxSurge: 1 # 更新是，最多可以比期望的副本数多创建1个pod （4+1=5）
+      maxUnavailable: 1 # 更新是，最多允许1个pod不可用（未就绪），保证至少4-1=3个pod可用
+  minReadySeconds: 30 # 新 pod 就绪后至少稳定30秒
+  progressDeadlineSeconds: 600 # 更新超时时间 
+  selector:
+    matchLabels:
+      app: order-service
+  template:
+    metadata:
+      labels:
+        app: order-service
+    spec:
+      serviceAccountName: order-service-sa
+      containers:
+      - name: order-service
+        image: crpi-tcnuencv1iecgx03.cn-hangzhou.personal.cr.aliyuncs.com/czh_k8s/order-service:leader-elec # docker build -t images_name . 生成的镜像，这里是我阿里云上的镜像。可以自己前面的docker build指令，然后进行更换
+        imagePullPolicy: IfNotPresent 
+        ports:
+        - containerPort: 8080
+        env:
+        - name: ENABLE_LEADER_ELECTION
+          value: "true"
+        - name: RUN_INIT_DB
+          value: "false"
+        # 数据库连接配置
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: postgresql-secret
+              key: postgres-username
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgresql-secret
+              key: postgres-password
+        - name: POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: postgresql-secret
+              key: postgres-database
+        - name: POSTGRES_HOST
+          value: "postgresql"
+        - name: POSTGRES_PORT
+          value: "5432"
+        - name: POD_NAME
+          valueFrom:
+          # 作用：告诉 Kubernetes 这个环境变量的值不是静态字符串，而是动态来源于某个资源字段或配置项。
+          # 支持多种来源：
+          # fieldRef：来自 Pod 自身字段（如 metadata.name, spec.nodeName 等）
+          # resourceFieldRef：来自资源请求/限制（如 CPU、内存）
+          # configMapKeyRef：来自 ConfigMap
+          # secretKeyRef：来自 Secret
+            fieldRef:
+              fieldPath: metadata.name  # 指定要提取的字段路径。
+                                        # metadata.namespace 是 Kubernetes Pod 对象的一个只读字段，表示这个 Pod 被创建在哪个命名空间中
+                                        # 还有其他字段路径：name、uid、nodeName、serviceAccountName、hostIP、podIP
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "200m"
+            memory: "256Mi"
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+            # timeoutSeconds: 1 # 显示定义默认的超时时间1s
+          initialDelaySeconds: 5
+          periodSeconds: 15
+          failureThreshold: 3 # 连续 3 次失败（3*15s）后才被认为未就绪
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 30

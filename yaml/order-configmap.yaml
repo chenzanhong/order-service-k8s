@@ -1,0 +1,26 @@
+# order-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: order-service-config
+  labels:
+    app: order-service
+data:
+  # 通用配置
+  APP_NAME: "order-service"
+  APP_VERSION: "1.0"
+  # 日志配置
+  LOG_LEVEL: "info"
+  LOG_FORMAT: "json"
+  # 服务器配置
+  SERVER_PORT: "8080"
+  READ_TIMEOUT: "15s"
+  WRITE_TIMEOUT: "15s"
+  IDLE_TIMEOUT: "60s"
+  # 数据库配置
+  DB_TYPE: "postgres"  # 切换为PostgreSQL数据库
+  # 主从复制配置已被领导选举机制替代
+  # REPLICATION_MODE: "async"
+  # SYNC_INTERVAL: "30s"
+  # 注意：在实际生产环境中，敏感信息如数据库URL应该放在Secret中
+  

@@ -1,0 +1,39 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: init-db
+spec:
+  template:
+    spec:
+      initContainers:  # 👈 添加
+      - name: wait-for-postgres
+        image: busybox:1.28
+        command: ['sh', '-c', 'until nc -z postgresql 5432; do echo waiting for postgresql; sleep 2; done;']
+        imagePullPolicy: Always
+      containers:
+      - name: init-db
+        image: crpi-tcnuencv1iecgx03.cn-hangzhou.personal.cr.aliyuncs.com/czh_k8s/order-service:leader-elec
+        env:
+          - name: RUN_INIT_DB
+            value: "once"
+          - name: POSTGRES_USER
+            valueFrom:
+              secretKeyRef:
+                name: postgresql-secret
+                key: postgres-username
+          - name: POSTGRES_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: postgresql-secret
+                key: postgres-password
+          - name: POSTGRES_DB
+            valueFrom:
+              secretKeyRef:
+                name: postgresql-secret
+                key: postgres-database
+          - name: POSTGRES_HOST
+            value: "postgresql"
+          - name: POSTGRES_PORT
+            value: "5432"
+      restartPolicy: Never
+  backoffLimit: 4
